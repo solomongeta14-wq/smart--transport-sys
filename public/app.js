@@ -10,6 +10,8 @@ let selectedTrip = null;
 let selectedSeats = new Set();
 let activeHold = null;
 let toastTimer;
+let activeFilters = {};
+let nextTripOffset = null;
 
 function localDateString(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -21,6 +23,19 @@ function localDateString(date = new Date()) {
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
+
+const mobileMenu = document.querySelector(".mobile-menu");
+mobileMenu.addEventListener("click", () => {
+  const isExpanded = mobileMenu.getAttribute("aria-expanded") === "true";
+  mobileMenu.setAttribute("aria-expanded", String(!isExpanded));
+  mobileMenu.closest(".site-header").classList.toggle("menu-open", !isExpanded);
+});
+
+document.querySelector(".main-nav").addEventListener("click", (event) => {
+  if (!event.target.closest("a")) return;
+  mobileMenu.setAttribute("aria-expanded", "false");
+  mobileMenu.closest(".site-header").classList.remove("menu-open");
+});
 
 function formatDate(dateString) {
   return new Intl.DateTimeFormat("en-ET", {
@@ -67,13 +82,13 @@ async function api(url, options = {}) {
   return data;
 }
 
-function renderTrips(items, summary = "") {
+function renderTrips(items, summary = "", hasMore = false) {
   byId("results-summary").textContent = summary;
   if (!items.length) {
     tripList.innerHTML = '<div class="empty-state"><strong>No trips on this route yet.</strong>Try another destination or explore all popular routes.</div>';
     return;
   }
-  tripList.innerHTML = items.map((trip) => {
+  const cards = items.map((trip) => {
     const availability = trip.availableSeats < 6 ? "availability low" : "availability";
     const amenities = trip.amenities.slice(0, 3).map((item) => `<span class="amenity">${escapeHtml(item)}</span>`).join("");
     return `
@@ -99,23 +114,59 @@ function renderTrips(items, summary = "") {
         <button class="select-trip" type="button" data-trip-id="${escapeHtml(trip.id)}">Choose your seat <span aria-hidden="true">→</span></button>
       </article>`;
   }).join("");
+  tripList.innerHTML = `${cards}${hasMore ? '<button class="load-more" type="button" data-load-more>Show more journeys</button>' : ""}`;
 }
 
-async function loadTrips(filters = {}) {
-  tripList.innerHTML = '<div class="loading-state">Finding the right journeys for you…</div>';
+async function loadTrips(filters = {}, append = false) {
+  if (!append) {
+    activeFilters = filters;
+    nextTripOffset = null;
+    tripList.innerHTML = '<div class="loading-state">Finding the right journeys for you…</div>';
+  }
   try {
     const params = new URLSearchParams();
-    if (filters.from) params.set("from", filters.from);
-    if (filters.to) params.set("to", filters.to);
+    if (activeFilters.from) params.set("from", activeFilters.from);
+    if (activeFilters.to) params.set("to", activeFilters.to);
+    params.set("travelDate", dateInput.value || localDateString());
+    params.set("passengers", byId("passengers").value);
+    params.set("limit", "6");
+    params.set("offset", String(append ? nextTripOffset ?? 0 : 0));
     const data = await api(`/api/trips?${params}`);
-    trips = data.trips;
-    const heading = filters.to
-      ? `${filters.from} to ${filters.to} · ${formatDate(dateInput.value)}`
-      : "A few journeys we think you’ll love";
-    renderTrips(trips, heading);
+    trips = append ? [...trips, ...data.trips] : data.trips;
+    nextTripOffset = data.nextOffset;
+    const heading = activeFilters.to
+      ? `${activeFilters.from} to ${activeFilters.to} · ${formatDate(dateInput.value)}`
+      : `${trips.length} of ${data.total} sample journeys · ${formatDate(dateInput.value)}`;
+    renderTrips(trips, heading, nextTripOffset !== null);
   } catch (error) {
-    tripList.innerHTML = `<div class="error-state">${escapeHtml(error.message)} Refresh the page to try again.</div>`;
+    const errorState = `<div class="error-state">${escapeHtml(error.message)} Refresh the page to try again.</div>`;
+    if (append) {
+      tripList.querySelector("[data-load-more]")?.remove();
+      tripList.insertAdjacentHTML("beforeend", errorState);
+    } else {
+      tripList.innerHTML = errorState;
+    }
   }
+}
+
+async function loadLocations() {
+  const { locations } = await api("/api/locations");
+  if (!Array.isArray(locations) || locations.length < 2) {
+    throw new Error("The locations service returned incomplete data.");
+  }
+  const origin = byId("origin");
+  const destination = byId("destination");
+  const previousOrigin = origin.value;
+  const previousDestination = destination.value;
+  const createOptions = () => locations.map((location) => new Option(location, location));
+  origin.replaceChildren(...createOptions());
+  destination.replaceChildren(...createOptions());
+  origin.value = locations.includes(previousOrigin)
+    ? previousOrigin
+    : locations[0];
+  destination.value = locations.includes(previousDestination) && previousDestination !== origin.value
+    ? previousDestination
+    : locations.find((location) => location !== origin.value);
 }
 
 function openSeatPicker(trip) {
@@ -179,7 +230,12 @@ async function createBooking(event) {
   try {
     const held = await api("/api/holds", {
       method: "POST",
-      body: JSON.stringify({ tripId: selectedTrip.id, seats: [...selectedSeats] }),
+      body: JSON.stringify({
+        tripId: selectedTrip.id,
+        seats: [...selectedSeats],
+        passengerCount: Number(byId("passengers").value),
+        travelDate: selectedTrip.travelDate ?? dateInput.value ?? localDateString(),
+      }),
     });
     activeHold = held.hold;
     submitButton.textContent = "Creating demo ticket…";
@@ -189,7 +245,7 @@ async function createBooking(event) {
         holdId: activeHold.id,
         passengerName: formData.get("passengerName"),
         phone: String(formData.get("phone") ?? "").replace(/\s+/g, ""),
-        travelDate: dateInput.value || localDateString(),
+        travelDate: activeHold.travelDate,
       }),
     });
     renderTicket(data.booking);
@@ -204,8 +260,9 @@ async function createBooking(event) {
       }
     }
     activeHold = null;
+    await loadTrips({ from: byId("origin").value, to: byId("destination").value });
+    selectedTrip = trips.find((trip) => trip.id === selectedTrip.id) ?? selectedTrip;
     renderSeatPicker(error.message);
-    loadTrips({ from: byId("origin").value, to: byId("destination").value });
   }
 }
 
@@ -229,22 +286,36 @@ function renderTicket(booking) {
     <button class="primary-button" id="done-booking" type="button">Done</button>`;
 }
 
-function updateTripCount(count) {
-  const currentCount = count ?? Number(byId("trip-count").textContent || 0);
-  const badge = byId("trip-count");
-  if (count === undefined) {
-    api("/api/bookings")
-      .then(({ bookings }) => updateTripCount(bookings.length))
-      .catch(() => {});
-    return;
+async function cancelBooking(reference) {
+  try {
+    await api(`/api/bookings/${encodeURIComponent(reference)}/cancel`, { method: "POST" });
+    await Promise.all([
+      updateTripCount(),
+      loadTrips({ from: byId("origin").value, to: byId("destination").value }),
+    ]);
+    showToast("Demo booking cancelled. Its seats are available again.");
+    await showBookingHistory();
+  } catch (error) {
+    showToast(error.message);
+    await showBookingHistory();
   }
-  badge.textContent = String(currentCount);
-  badge.hidden = currentCount === 0;
+}
+
+async function updateTripCount() {
+  const badge = byId("trip-count");
+  try {
+    const { bookings } = await api("/api/bookings");
+    const activeCount = bookings.filter((booking) => booking.status !== "cancelled-demo").length;
+    badge.textContent = String(activeCount);
+    badge.hidden = activeCount === 0;
+  } catch (error) {
+    showToast(`Could not load trip count: ${error.message}`);
+  }
 }
 
 async function showBookingHistory() {
   dialogContent.innerHTML = '<span class="dialog-kicker">Your journeys</span><h2 id="dialog-title">My trips</h2><p class="dialog-intro">Your bookings on this device.</p><div class="loading-state">Loading your trips…</div>';
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   try {
     const { bookings } = await api("/api/bookings");
     const list = bookings.length
@@ -252,13 +323,24 @@ async function showBookingHistory() {
         <article class="history-item">
           <strong>${escapeHtml(booking.from)} → ${escapeHtml(booking.to)}</strong>
           <span>${escapeHtml(formatDate(booking.travelDate))} · Seat${booking.seats.length === 1 ? "" : "s"} ${booking.seats.map(escapeHtml).join(", ")} · ${currency.format(booking.totalFare)} ETB</span>
-          <span class="history-ticket">DEMO · ${escapeHtml(booking.reference)}</span>
+          <span class="history-ticket">${booking.status === "cancelled-demo" ? "CANCELLED" : "DEMO"} · ${escapeHtml(booking.reference)}</span>
+          ${booking.status === "cancelled-demo" ? "" : `<button class="cancel-button" type="button" data-cancel-reference="${escapeHtml(booking.reference)}">Cancel demo booking</button>`}
         </article>`).join("")
       : '<div class="empty-state">No trips just yet. Your next adventure is waiting.</div>';
     dialogContent.innerHTML = `<span class="dialog-kicker">Your journeys</span><h2 id="dialog-title">My trips</h2><p class="dialog-intro">Bookings created in this local demo.</p><div class="trip-history">${list}</div><div class="demo-notice">Sample bookings only. No real tickets or payments are stored.</div>`;
   } catch (error) {
     dialogContent.innerHTML = `<span class="dialog-kicker">Your journeys</span><h2 id="dialog-title">My trips</h2><div class="error-state">${escapeHtml(error.message)}</div>`;
   }
+}
+
+async function initialize() {
+  await updateTripCount();
+  try {
+    await loadLocations();
+  } catch (error) {
+    showToast(`Could not load Ethiopian destinations: ${error.message}`);
+  }
+  await loadTrips();
 }
 
 byId("search-form").addEventListener("submit", (event) => {
@@ -289,6 +371,13 @@ byId("clear-search").addEventListener("click", () => {
 });
 
 byId("trip-list").addEventListener("click", (event) => {
+  const moreButton = event.target.closest("[data-load-more]");
+  if (moreButton) {
+    moreButton.disabled = true;
+    moreButton.textContent = "Loading journeys…";
+    loadTrips({}, true);
+    return;
+  }
   const button = event.target.closest("[data-trip-id]");
   if (!button) return;
   const trip = trips.find((item) => item.id === button.dataset.tripId);
@@ -299,6 +388,12 @@ byId("my-trips-button").addEventListener("click", showBookingHistory);
 
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
+  const cancelButton = event.target.closest("[data-cancel-reference]");
+  if (cancelButton) {
+    cancelButton.disabled = true;
+    cancelBooking(cancelButton.dataset.cancelReference);
+    return;
+  }
   const seat = event.target.closest("[data-seat]");
   if (seat && !seat.disabled) {
     const number = seat.dataset.seat;
@@ -316,5 +411,4 @@ dialog.addEventListener("submit", (event) => {
 
 dateInput.min = localDateString();
 dateInput.value = localDateString();
-updateTripCount();
-loadTrips();
+initialize();

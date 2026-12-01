@@ -2,8 +2,9 @@
 
 A mobile-friendly intercity bus-booking MVP for Ethiopia, built from the supplied
 Smart Transportation requirements. It includes a small Node.js API, a responsive
-booking experience, server-side seat holds, Ethiopian phone validation, and local
-demo bookings.
+booking experience, 18 Ethiopian departure/destination locations, 50+ directional
+sample trips, date-specific seat holds, Ethiopian phone validation, and demo
+booking cancellation.
 
 ## Run locally
 
@@ -26,9 +27,11 @@ choose another local port.
 2. Select a trip and seats, then enter a passenger name and Ethiopian mobile number.
 3. Submit to create a sample booking and inspect the demo reference.
 
-Seat holds expire after five minutes. Requests are serialized within the running
-process so competing users cannot reserve the same seat through this demo server.
-The sample checkout does **not** collect money or issue a valid boarding ticket.
+Seat holds expire after five minutes. Seat inventory is scoped to the selected
+travel date, and requests are serialized within one running process so concurrent
+users cannot reserve the same seat for that trip and date. Cancelling a demo booking
+releases its seats. The sample checkout does **not** collect money or issue a valid
+boarding ticket.
 
 ## Implementation boundaries
 
@@ -49,10 +52,13 @@ decimal database type, not floating-point values.
 ## API preview
 
 - `GET /api/health` — demo health check
-- `GET /api/trips?from=Addis%20Ababa&to=Gondar` — trip search and seat availability
-- `POST /api/holds` — reserve one to six seats for five minutes
+- `GET /api/locations` — supported Ethiopian cities
+- `GET /api/trips?from=Addis%20Ababa&to=Gondar&travelDate=YYYY-MM-DD&passengers=1&limit=6&offset=0` — paginated trip search and dated seat availability
+- `POST /api/holds` — reserve seats for a specific trip date and passenger count
+- `DELETE /api/holds/:id` — release a temporary seat hold
 - `POST /api/bookings` — validate passenger details and create a demo booking
-- `GET /api/bookings` — list local demo bookings
+- `GET /api/bookings` — list sanitized local demo booking summaries
+- `POST /api/bookings/:reference/cancel` — cancel a demo booking and release its seats
 
 ## Supplied requirements
 
