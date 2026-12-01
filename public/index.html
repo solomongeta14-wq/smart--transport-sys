@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <meta name="description" content="Find and book comfortable intercity bus journeys across Ethiopia.">
+    <title>Wayfare — Travel Ethiopia, beautifully</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Wayfare home">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span>wayfare<span class="brand-period">.</span></span>
+      </a>
+      <span class="demo-badge" title="Sample trips only. No real payments or tickets.">DEMO PREVIEW</span>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#search">Find a bus</a>
+        <a class="nav-link" href="#why-wayfare">Why Wayfare</a>
+        <a class="nav-link" href="#destinations">Destinations</a>
+      </nav>
+      <div class="header-actions">
+        <a class="help-link" href="mailto:hello@wayfare.et">Need help?</a>
+        <button class="account-button" id="my-trips-button" type="button">
+          <span class="account-icon" aria-hidden="true">↗</span>
+          <span>My trips</span>
+          <span class="trip-count" id="trip-count" hidden>0</span>
+        </button>
+      </div>
+      <button class="mobile-menu" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" id="search">
+        <div class="hero-photo" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span class="eyebrow-line"></span> A better way to get there</div>
+          <h1>Good journeys<br>start <span>here.</span></h1>
+          <p>Thoughtful bus travel, connecting you to<br class="desktop-break"> the places that feel like home.</p>
+        </div>
+        <div class="hero-caption"><span class="caption-dot"></span> The road to a thousand stories</div>
+      </section>
+
+      <section class="search-wrap" aria-label="Search bus trips">
+        <form class="search-panel" id="search-form">
+          <label class="search-field location-field">
+            <span class="field-icon pin-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+            </span>
+            <span class="field-copy">
+              <span class="field-label">Leaving from</span>
+              <select id="origin" aria-label="Leaving from">
+                <option value="Addis Ababa">Addis Ababa</option>
+                <option value="Bahir Dar">Bahir Dar</option>
+                <option value="Gondar">Gondar</option>
+                <option value="Hawassa">Hawassa</option>
+                <option value="Mekelle">Mekelle</option>
+              </select>
+            </span>
+          </label>
+          <button class="swap-button" type="button" id="swap-locations" aria-label="Swap departure and destination">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3"/></svg>
+          </button>
+          <label class="search-field location-field destination-field">
+            <span class="field-icon destination-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 5 9 16"/><path d="M20 5 14 20l-5-9-9-5 20-1Z"/></svg>
+            </span>
+            <span class="field-copy">
+              <span class="field-label">Going to</span>
+              <select id="destination" aria-label="Going to">
+                <option value="Gondar">Gondar</option>
+                <option value="Bahir Dar">Bahir Dar</option>
+                <option value="Hawassa">Hawassa</option>
+                <option value="Mekelle">Mekelle</option>
+                <option value="Addis Ababa">Addis Ababa</option>
+              </select>
+            </span>
+          </label>
+          <label class="search-field date-field">
+            <span class="field-icon calendar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            </span>
+            <span class="field-copy">
+              <span class="field-label">Travel date</span>
+              <input id="travel-date" type="date" required>
+            </span>
+          </label>
+          <label class="search-field passenger-field">
+            <span class="field-icon passenger-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5.5 5.5 0 0 1 3.5 5.2"/></svg>
+            </span>
+            <span class="field-copy">
+              <span class="field-label">Passengers</span>
+              <select id="passengers" aria-label="Number of passengers">
+                <option value="1">1 passenger</option>
+                <option value="2">2 passengers</option>
+                <option value="3">3 passengers</option>
+                <option value="4">4 passengers</option>
+                <option value="5">5 passengers</option>
+                <option value="6">6 passengers</option>
+              </select>
+            </span>
+          </label>
+          <button class="search-button" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+            <span>Find a bus</span>
+          </button>
+        </form>
+        <div class="search-note"><span class="shield-icon" aria-hidden="true">✓</span> Sample operators <span class="note-divider">·</span> Instant demo booking <span class="note-divider">·</span> <span>Sample ETB fares</span></div>
+      </section>
+
+      <section class="results-section" id="results" aria-live="polite">
+        <div class="section-topline">
+          <div>
+            <span class="section-kicker">Your next adventure</span>
+            <h2>Popular journeys</h2>
+          </div>
+          <button class="text-button" type="button" id="clear-search">Explore all routes <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="results-summary" id="results-summary"></div>
+        <div class="trip-list" id="trip-list">
+          <div class="loading-state">Finding the right journeys for you…</div>
+        </div>
+      </section>
+
+      <section class="trust-strip" id="why-wayfare">
+        <div class="trust-item">
+          <span class="trust-icon">✳</span>
+          <span><strong>Journeys, made simple</strong><small>Everything you need in one place</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon shield-trust">✓</span>
+          <span><strong>Travel with confidence</strong><small>Trusted operators, every trip</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon coin-trust">ETB</span>
+          <span><strong>Clear, honest pricing</strong><small>No surprises at checkout</small></span>
+        </div>
+      </section>
+
+      <section class="destination-section" id="destinations">
+        <div>
+          <span class="section-kicker">Made for the road</span>
+          <h2>See where today<br>can take you.</h2>
+        </div>
+        <p>From the highlands to the lakeside, there’s a little more to discover just around the bend.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">w</span><span>wayfare<span class="brand-period">.</span></span></a>
+      <span>Made for every road, in Ethiopia.</span>
+      <span class="footer-local-time">All times East Africa Time · ETB</span>
+    </footer>
+
+    <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close dialog">×</button></form>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>

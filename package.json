@@ -1,0 +1,15 @@
+{
+  "name": "wayfare-smart-transport",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A runnable Ethiopian intercity bus-booking MVP.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
