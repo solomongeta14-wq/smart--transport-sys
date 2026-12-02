@@ -6,9 +6,10 @@ const dateInput = byId("travel-date");
 const currency = new Intl.NumberFormat("en-ET", { maximumFractionDigits: 0 });
 
 let trips = [];
+let connectionTripsMap = new Map();
 let boardTrips = [];
 let networkData = null;
-let selectedCorridorId = "northern";
+let selectedCorridorId = "countryside";
 let selectedBoardHub = "Addis Ababa";
 let selectedTrip = null;
 let selectedSeats = new Set();
@@ -18,6 +19,63 @@ let toastTimer;
 let activeFilters = {};
 let nextTripOffset = null;
 let cachedBookings = [];
+let currentLang = "en";
+
+const translations = {
+  en: {
+    navBook: "Book Trip",
+    navSchedules: "Schedules",
+    navBoard: "Live Board",
+    navNetwork: "Network",
+    navOperators: "Operators",
+    btnVerify: "Verify Ticket",
+    btnMyTrips: "My Trips",
+    heroEyebrow: "Official Smart Intercity Coach Network",
+    heroTitle: 'Connected travel across <span>Ethiopia.</span>',
+    heroSub: "Search verified national bus operators across 60 cities and countryside towns, lock your preferred coach seat in real time, and issue a Fayda-linked digital boarding pass.",
+    lblFrom: "Leaving from",
+    lblTo: "Going to",
+    lblDate: "Travel date",
+    lblPassengers: "Passengers",
+    btnSearch: "Search Journeys",
+  },
+  am: {
+    navBook: "ጉዞ ይያዙ",
+    navSchedules: "መርሐ ግብር",
+    navBoard: "ቀጥታ ሰሌዳ",
+    navNetwork: "መስመሮች",
+    navOperators: "አገልግሎት ሰጪዎች",
+    btnVerify: "ቲኬት ያረጋግጡ",
+    btnMyTrips: "ጉዞዎቼ",
+    heroEyebrow: "ብሔራዊ የከተማ ለከተማ ዘመናዊ ትራንስፖርት",
+    heroTitle: 'በመላው <span>ኢትዮጵያ</span> የተሳሰረ ጉዞ።',
+    heroSub: "60 የኢትዮጵያ ከተሞችንና የገጠር ወረዳዎችን የሚያገናኙ ባለፈቃድ አውቶቡሶችን ይፈልጉ፣ በብሔራዊ መታወቂያ (Fayda FAN) መቀመጫዎን ይያዙ።",
+    lblFrom: "መነሻ ከተማ",
+    lblTo: "መድረሻ ከተማ",
+    lblDate: "የጉዞ ቀን",
+    lblPassengers: "ተሳፋሪዎች",
+    btnSearch: "ጉዞዎችን ፈልግ",
+  },
+};
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  const dict = translations[lang] ?? translations.en;
+  document.documentElement.lang = lang === "am" ? "am" : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+  const toggle = byId("lang-toggle");
+  if (toggle) {
+    toggle.classList.toggle("amharic", lang === "am");
+    toggle.textContent = lang === "am" ? "አማ / EN" : "EN / አማ";
+  }
+}
 
 function localDateString(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -30,16 +88,39 @@ function localDateString(date = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function formatEthiopicDate(dateInputValue = new Date()) {
+  try {
+    const date = typeof dateInputValue === "string"
+      ? new Date(`${dateInputValue}T12:00:00+03:00`)
+      : dateInputValue;
+    return new Intl.DateTimeFormat("en-US-u-ca-ethiopic", {
+      timeZone: "Africa/Addis_Ababa",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return "";
+  }
+}
+
 function updateEatClock() {
   const clock = byId("live-eat-clock");
-  if (!clock) return;
-  const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Addis_Ababa",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date());
-  clock.textContent = `EAT ${time}`;
+  const ethEl = byId("live-eth-date");
+  const now = new Date();
+  if (clock) {
+    const time = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Addis_Ababa",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(now);
+    clock.textContent = `EAT ${time}`;
+  }
+  if (ethEl) {
+    const eth = formatEthiopicDate(now);
+    if (eth) ethEl.textContent = eth;
+  }
 }
 
 const mobileMenu = document.querySelector(".mobile-menu");
@@ -133,10 +214,61 @@ function renderSkeletons(count = 6) {
   tripList.innerHTML = Array.from({ length: count }, () => '<div class="skeleton-card" aria-hidden="true"></div>').join("");
 }
 
-function renderTrips(items, summary = "", hasMore = false) {
+function renderConnections(connections, from, to) {
+  connectionTripsMap = new Map();
+  if (!connections?.length) {
+    tripList.innerHTML = '<div class="empty-state"><strong>No direct or connecting journeys found for those filters.</strong>Try clearing a filter, choosing another date, or exploring all 34 Ethiopian destinations below.</div>';
+    return;
+  }
+  const cards = connections.map((conn) => {
+    connectionTripsMap.set(conn.leg1.id, conn.leg1);
+    connectionTripsMap.set(conn.leg2.id, conn.leg2);
+    return `
+      <article class="connection-card">
+        <div class="connection-head">
+          <div>
+            <strong>${escapeHtml(from)} → ${escapeHtml(conn.hub)} → ${escapeHtml(to)}</strong>
+            <div class="board-meta">Combined duration ${escapeHtml(conn.totalDuration)} · ${escapeHtml(conn.layoverLabel)}</div>
+          </div>
+          <div class="connection-hub-pill">${conn.overnightTransfer ? "2-Day Transfer" : "Same-Day Connection"} · ${currency.format(conn.totalFare)} ETB</div>
+        </div>
+        <div class="connection-legs">
+          <div class="connection-leg">
+            <div>
+              <strong>Leg 1: ${escapeHtml(conn.leg1.from)} → ${escapeHtml(conn.leg1.to)}</strong>
+              <span>${escapeHtml(conn.leg1.company)} · ${escapeHtml(formatDate(conn.leg1.travelDate))} · ${escapeHtml(conn.leg1.departure)}–${escapeHtml(conn.leg1.arrival)} · ${currency.format(conn.leg1.fare)} ETB</span>
+            </div>
+            <button class="board-book-btn" type="button" data-conn-trip-id="${escapeHtml(conn.leg1.id)}">Book Leg 1</button>
+          </div>
+          <div class="connection-leg">
+            <div>
+              <strong>Leg 2: ${escapeHtml(conn.leg2.from)} → ${escapeHtml(conn.leg2.to)}</strong>
+              <span>${escapeHtml(conn.leg2.company)} · ${escapeHtml(formatDate(conn.leg2.travelDate))} · ${escapeHtml(conn.leg2.departure)}–${escapeHtml(conn.leg2.arrival)} · ${currency.format(conn.leg2.fare)} ETB</span>
+            </div>
+            <button class="board-book-btn" type="button" data-conn-trip-id="${escapeHtml(conn.leg2.id)}">Book Leg 2</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  tripList.innerHTML = `
+    <div class="connections-wrap">
+      <div class="connections-banner">
+        <strong>No nonstop coach between ${escapeHtml(from)} and ${escapeHtml(to)} — showing smart 1-stop connections</strong>
+        <span>Book each leg separately with real-time seat locking</span>
+      </div>
+      ${cards}
+    </div>`;
+}
+
+function renderTrips(items, summary = "", hasMore = false, connections = []) {
   byId("results-summary").textContent = summary;
   if (!items.length) {
-    tripList.innerHTML = '<div class="empty-state"><strong>No matching journeys found.</strong>Try clearing a filter, choosing another date, or exploring all 34 Ethiopian destinations below.</div>';
+    if (activeFilters.from && activeFilters.to) {
+      renderConnections(connections, activeFilters.from, activeFilters.to);
+    } else {
+      tripList.innerHTML = '<div class="empty-state"><strong>No matching journeys found.</strong>Try clearing a filter, choosing another date, or exploring all 34 Ethiopian destinations below.</div>';
+    }
     return;
   }
   const cards = items.map((trip, index) => {
@@ -182,6 +314,7 @@ async function loadTrips(filters = activeFilters, append = false) {
   }
   syncResetFiltersVisibility();
   try {
+    const travelDate = dateInput.value || localDateString();
     const params = new URLSearchParams();
     if (activeFilters.from) params.set("from", activeFilters.from);
     if (activeFilters.to) params.set("to", activeFilters.to);
@@ -189,7 +322,7 @@ async function loadTrips(filters = activeFilters, append = false) {
     if (byId("filter-class").value) params.set("busClass", byId("filter-class").value);
     if (byId("filter-time").value) params.set("timeWindow", byId("filter-time").value);
     params.set("sort", byId("sort-trips").value || "departure_asc");
-    params.set("travelDate", dateInput.value || localDateString());
+    params.set("travelDate", travelDate);
     params.set("passengers", byId("passengers").value);
     params.set("limit", "6");
     params.set("offset", String(append ? nextTripOffset ?? 0 : 0));
@@ -207,8 +340,11 @@ async function loadTrips(filters = activeFilters, append = false) {
           : "Intercity Coach Departures";
     byId("results-heading").textContent = headingTitle;
 
-    const summary = `${trips.length} of ${data.total} scheduled departure${data.total === 1 ? "" : "s"} · ${formatDate(dateInput.value || localDateString())}`;
-    renderTrips(trips, summary, nextTripOffset !== null);
+    const ethDate = formatEthiopicDate(travelDate);
+    const summary = data.total
+      ? `${trips.length} of ${data.total} scheduled departure${data.total === 1 ? "" : "s"} · ${formatDate(travelDate)}${ethDate ? ` (${ethDate})` : ""}`
+      : `${data.connections?.length ?? 0} connecting option${data.connections?.length === 1 ? "" : "s"} · ${formatDate(travelDate)}${ethDate ? ` (${ethDate})` : ""}`;
+    renderTrips(trips, summary, nextTripOffset !== null, data.connections ?? []);
   } catch (error) {
     const errorState = `<div class="error-state">${escapeHtml(error.message)}</div>`;
     if (append) {
@@ -277,7 +413,7 @@ function renderCorridors() {
   const current = networkData.corridors.find((c) => c.id === selectedCorridorId) ?? networkData.corridors[0];
   grid.innerHTML = current.hubs.map((hub) => `
     <button type="button" class="hub-card" data-hub-city="${escapeHtml(hub.city)}">
-      <strong>${escapeHtml(hub.city)}</strong>
+      <strong>${escapeHtml(hub.city)}${hub.isCountryside ? '<span class="hub-badge-rural">Countryside</span>' : ""}</strong>
       <span>${hub.routes} daily route${hub.routes === 1 ? "" : "s"} · ${escapeHtml(current.region)}</span>
       <span class="hub-card-fare">${hub.minFare ? `From ${currency.format(hub.minFare)} ETB` : "View schedules"} →</span>
     </button>
@@ -301,15 +437,27 @@ function renderOperators() {
 async function loadNetwork() {
   const data = await api("/api/network");
   networkData = data;
-  const { locations, stats } = data;
+  const { locations, majorCities = [], countrysideTowns = [], stats } = data;
   if (Array.isArray(locations) && locations.length >= 2) {
     const origin = byId("origin");
     const destination = byId("destination");
     const prevOrigin = origin.value;
     const prevDestination = destination.value;
-    const createOptions = () => locations.map((loc) => new Option(loc, loc));
-    origin.replaceChildren(...createOptions());
-    destination.replaceChildren(...createOptions());
+    const populateSelect = (select) => {
+      if (majorCities.length && countrysideTowns.length) {
+        const majorGroup = document.createElement("optgroup");
+        majorGroup.label = "Major Cities & Regional Hubs";
+        majorCities.forEach((city) => majorGroup.appendChild(new Option(city, city)));
+        const ruralGroup = document.createElement("optgroup");
+        ruralGroup.label = "Countryside & Woreda Towns";
+        countrysideTowns.forEach((town) => ruralGroup.appendChild(new Option(town, town)));
+        select.replaceChildren(majorGroup, ruralGroup);
+      } else {
+        select.replaceChildren(...locations.map((loc) => new Option(loc, loc)));
+      }
+    };
+    populateSelect(origin);
+    populateSelect(destination);
     origin.value = locations.includes(prevOrigin) ? prevOrigin : "Addis Ababa";
     destination.value = locations.includes(prevDestination) && prevDestination !== origin.value
       ? prevDestination
@@ -317,7 +465,7 @@ async function loadNetwork() {
   }
   animateCounter(byId("stat-locations"), stats.totalLocations);
   animateCounter(byId("stat-trips"), stats.totalTrips);
-  animateCounter(byId("stat-operators"), stats.totalOperators);
+  animateCounter(byId("stat-countryside"), stats.totalCountryside ?? countrysideTowns.length);
   renderCorridors();
   renderOperators();
 }
@@ -349,6 +497,28 @@ async function openSeatPicker(trip) {
   if (!dialog.open) dialog.showModal();
 }
 
+function seatPosition(seatNumber) {
+  const col = (Number(seatNumber) - 1) % 4;
+  return col === 0 || col === 3 ? "Window" : "Aisle";
+}
+
+function autoPickSeats(mode) {
+  if (!selectedTrip) return;
+  const needed = Number(byId("passengers").value);
+  const taken = new Set(selectedTrip.unavailableSeats ?? []);
+  const allSeats = Array.from({ length: selectedTrip.totalSeats }, (_, i) => String(i + 1))
+    .filter((s) => !taken.has(s));
+
+  let candidates = allSeats;
+  if (mode === "window") {
+    const windows = allSeats.filter((s) => seatPosition(s) === "Window");
+    const aisles = allSeats.filter((s) => seatPosition(s) !== "Window");
+    candidates = [...windows, ...aisles];
+  }
+  selectedSeats = new Set(candidates.slice(0, needed));
+  renderSeatPicker();
+}
+
 function seatMapMarkup() {
   const rows = [];
   for (let row = 0; row < Math.ceil(selectedTrip.totalSeats / 4); row++) {
@@ -371,6 +541,10 @@ function renderSeatPicker(error = "") {
   const passengerCount = Number(byId("passengers").value);
   const total = selectedTrip.fare * selectedSeats.size;
   const remaining = Math.max(0, passengerCount - selectedSeats.size);
+  const seatTags = [...selectedSeats]
+    .sort((a, b) => Number(a) - Number(b))
+    .map((s) => `<span class="seat-tag">Seat ${escapeHtml(s)} · ${seatPosition(s)}</span>`)
+    .join("");
   dialogContent.innerHTML = `
     <span class="dialog-kicker">Step 1 of 2 · Seat Map</span>
     <h2 id="dialog-title">Select your coach seats</h2>
@@ -387,12 +561,17 @@ function renderSeatPicker(error = "") {
         <span class="legend-item"><span class="legend-box taken"></span>Taken</span>
       </span>
     </div>
+    <div class="seat-tools">
+      <button type="button" class="seat-tool-btn" data-seat-auto="window">Auto-pick Window</button>
+      <button type="button" class="seat-tool-btn" data-seat-auto="front">Auto-pick Front</button>
+      <button type="button" class="seat-tool-btn" data-seat-auto="clear">Clear</button>
+    </div>
     <div class="bus-layout">
       <div class="bus-front"><span>DRIVER · FRONT</span><span class="steering-wheel" aria-hidden="true">◎</span></div>
       ${seatMapMarkup()}
     </div>
     <div class="dialog-price-row">
-      <span>Selected: <strong>${selectedSeats.size ? [...selectedSeats].sort((a, b) => Number(a) - Number(b)).join(", ") : "None"}</strong></span>
+      <div class="seat-tags">${seatTags || '<span class="board-meta">No seats selected yet</span>'}</div>
       <strong class="dialog-total">${formatFare(total)}</strong>
     </div>
     <button class="primary-button" id="lock-seats-btn" type="button"${remaining === 0 ? "" : " disabled"}>
@@ -435,13 +614,22 @@ function renderPassengerStep(error = "") {
     <form id="passenger-form">
       <div class="form-grid">
         <div>
-          <label class="form-label" for="passenger-name">Passenger full name</label>
+          <label class="form-label" for="passenger-name">Passenger full name (as on Fayda ID)</label>
           <input class="form-control" id="passenger-name" name="passengerName" required minlength="2" maxlength="100" autocomplete="name" placeholder="Abebe Bikila">
         </div>
         <div>
           <label class="form-label" for="passenger-phone">Ethiopian mobile</label>
           <input class="form-control" id="passenger-phone" name="phone" type="tel" required maxlength="18" autocomplete="tel" placeholder="+251912345678">
         </div>
+      </div>
+
+      <div class="fan-field-group">
+        <div class="fan-label-row">
+          <label class="form-label" for="passenger-fan">National ID (Fayda FAN · 16 digits)</label>
+          <button type="button" class="fan-sample-btn" id="fill-sample-fan">Use Sample FAN</button>
+        </div>
+        <input class="form-control fan-input" id="passenger-fan" name="nationalIdFan" inputmode="numeric" required maxlength="19" autocomplete="off" placeholder="1234 5678 9012 3456">
+        <div class="fan-hint" id="fan-status-hint">Enter your 16-digit Fayda Alias Number (FAN) to link your boarding pass.</div>
       </div>
 
       <span class="form-label">Simulated checkout method</span>
@@ -507,6 +695,7 @@ async function createBooking(event) {
         holdId: activeHold.id,
         passengerName: formData.get("passengerName"),
         phone: String(formData.get("phone") ?? "").replace(/\s+/g, ""),
+        nationalIdFan: String(formData.get("nationalIdFan") ?? "").replace(/[\s-]+/g, ""),
         paymentMethod: formData.get("paymentMethod") || "Demo Checkout",
         travelDate: activeHold.travelDate,
       }),
@@ -549,6 +738,7 @@ function generateQrSvg(seedText) {
 }
 
 function renderTicket(booking) {
+  const ethDate = formatEthiopicDate(booking.travelDate);
   dialogContent.innerHTML = `
     <span class="dialog-kicker">Confirmed Demo Reservation</span>
     <h2 id="dialog-title">Digital Boarding Pass</h2>
@@ -567,10 +757,11 @@ function renderTicket(booking) {
       <div class="boarding-body">
         <ul class="ticket-facts">
           <li><span>Passenger</span><strong>${escapeHtml(booking.passengerName)}</strong></li>
+          ${booking.fanMasked ? `<li><span>National ID (Fayda FAN)</span><strong>${escapeHtml(booking.fanMasked)}</strong></li>` : ""}
           <li><span>Route</span><strong>${escapeHtml(booking.from)} → ${escapeHtml(booking.to)}</strong></li>
           <li><span>Operator</span><strong>${escapeHtml(booking.company)} (${escapeHtml(booking.bus ?? "Coach")})</strong></li>
           <li><span>Terminal &amp; Gate</span><strong>${escapeHtml(booking.terminal ?? `${booking.from} Terminal`)} · ${escapeHtml(booking.boardingGate ?? "Gate A1")}</strong></li>
-          <li><span>Date &amp; Time</span><strong>${escapeHtml(formatDate(booking.travelDate))} · ${escapeHtml(booking.departure)} EAT</strong></li>
+          <li><span>Date &amp; Time</span><strong>${escapeHtml(formatDate(booking.travelDate))}${ethDate ? ` (${escapeHtml(ethDate)})` : ""} · ${escapeHtml(booking.departure)} EAT</strong></li>
           <li><span>Seat${booking.seats.length === 1 ? "" : "s"}</span><strong>${booking.seats.map(escapeHtml).join(", ")}</strong></li>
           <li><span>Total Paid (${escapeHtml(booking.paymentMethod ?? "Demo")})</span><strong>${currency.format(booking.totalFare)} ETB</strong></li>
         </ul>
@@ -583,9 +774,51 @@ function renderTicket(booking) {
     <div class="ticket-caveat">Demo notice: Local reservation only. No real payment was collected and this pass cannot be used for physical boarding.</div>
     <div class="dialog-actions-row">
       <button class="secondary-button" type="button" data-copy-ref="${escapeHtml(booking.reference)}">Copy Ref</button>
-      <button class="secondary-button" type="button" id="print-pass-btn">Print / Save PDF</button>
+      <button class="secondary-button" type="button" data-return-from="${escapeHtml(booking.to)}" data-return-to="${escapeHtml(booking.from)}">Book Return</button>
+      <button class="secondary-button" type="button" id="print-pass-btn">Print</button>
       <button class="primary-button" id="done-booking" type="button">Done</button>
     </div>`;
+}
+
+async function openVerifyDialog() {
+  await releaseActiveHold(true);
+  dialogContent.innerHTML = `
+    <span class="dialog-kicker">Terminal Verification Portal</span>
+    <h2 id="dialog-title">Verify Boarding Reference</h2>
+    <p class="dialog-intro">Enter a booking reference code (e.g. ST-XXXXXXXX) to verify reservation validity and terminal gate assignment.</p>
+    <form class="verify-form" id="verify-form">
+      <input class="form-control" id="verify-ref-input" name="reference" required placeholder="ST-XXXXXXXX" autocomplete="off">
+      <button class="primary-button" style="flex:0 0 auto;width:auto;margin-top:0;padding:0 18px;" type="submit">Verify</button>
+    </form>
+    <div class="verify-result" id="verify-result"></div>`;
+  if (!dialog.open) dialog.showModal();
+}
+
+async function handleVerifySubmit(event) {
+  event.preventDefault();
+  const ref = byId("verify-ref-input").value.trim().toUpperCase();
+  const resultEl = byId("verify-result");
+  if (!ref) return;
+  resultEl.innerHTML = '<div class="loading-state" style="padding:18px;">Checking transit registry…</div>';
+  try {
+    const { booking } = await api(`/api/bookings/${encodeURIComponent(ref)}`);
+    const cancelled = booking.status === "cancelled-demo";
+    resultEl.innerHTML = `
+      <div class="verify-card">
+        <span class="verify-status ${cancelled ? "cancelled" : "valid"}">${cancelled ? "✕ CANCELLED RESERVATION" : "✓ VALID BOARDING PASS"}</span>
+        <ul class="ticket-facts" style="margin-top:10px;">
+          <li><span>Reference</span><strong>${escapeHtml(booking.reference)}</strong></li>
+          <li><span>Passenger</span><strong>${escapeHtml(booking.passengerName)}</strong></li>
+          ${booking.fanMasked ? `<li><span>National ID (Fayda FAN)</span><strong>${escapeHtml(booking.fanMasked)}</strong></li>` : ""}
+          <li><span>Route</span><strong>${escapeHtml(booking.from)} → ${escapeHtml(booking.to)}</strong></li>
+          <li><span>Departure</span><strong>${escapeHtml(formatDate(booking.travelDate))} · ${escapeHtml(booking.departure)} EAT</strong></li>
+          <li><span>Seats</span><strong>${booking.seats.map(escapeHtml).join(", ")}</strong></li>
+          <li><span>Terminal &amp; Gate</span><strong>${escapeHtml(booking.terminal ?? `${booking.from} Terminal`)} · ${escapeHtml(booking.boardingGate ?? "Gate A1")}</strong></li>
+        </ul>
+      </div>`;
+  } catch (error) {
+    resultEl.innerHTML = `<div class="error-state" style="padding:16px;">${escapeHtml(error.message)}</div>`;
+  }
 }
 
 async function cancelBooking(reference) {
@@ -637,7 +870,7 @@ function renderBookingHistoryList(query = "") {
               <span class="history-ticket${cancelled ? " cancelled" : ""}">${cancelled ? "CANCELLED" : "CONFIRMED"} · ${escapeHtml(booking.reference)}</span>
             </div>
             <div class="history-item-meta">
-              ${escapeHtml(booking.passengerName)} · ${escapeHtml(formatDate(booking.travelDate))} at ${escapeHtml(booking.departure)} EAT · Seat${booking.seats.length === 1 ? "" : "s"} ${booking.seats.map(escapeHtml).join(", ")} · ${currency.format(booking.totalFare)} ETB
+              ${escapeHtml(booking.passengerName)}${booking.fanMasked ? ` · FAN ${escapeHtml(booking.fanMasked)}` : ""} · ${escapeHtml(formatDate(booking.travelDate))} at ${escapeHtml(booking.departure)} EAT · Seat${booking.seats.length === 1 ? "" : "s"} ${booking.seats.map(escapeHtml).join(", ")} · ${currency.format(booking.totalFare)} ETB
             </div>
             <div class="history-actions">
               <button class="view-pass-btn" type="button" data-view-ref="${escapeHtml(booking.reference)}">View Boarding Pass</button>
@@ -666,6 +899,20 @@ async function showBookingHistory() {
   } catch (error) {
     byId("history-list-container").innerHTML = `<div class="error-state">${escapeHtml(error.message)}</div>`;
   }
+}
+
+function selectCityFromExplorer(city) {
+  const origin = byId("origin");
+  const destination = byId("destination");
+  if (city === "Addis Ababa") {
+    origin.value = "Addis Ababa";
+    loadTrips({ from: "Addis Ababa" });
+  } else {
+    if (origin.value === city) origin.value = "Addis Ababa";
+    destination.value = city;
+    loadTrips({ from: origin.value, to: city });
+  }
+  byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function setupScrollReveal() {
@@ -698,6 +945,12 @@ async function initialize() {
   await Promise.all([loadTrips({}), loadDepartureBoard("Addis Ababa")]);
 }
 
+byId("lang-toggle").addEventListener("click", () => {
+  applyLanguage(currentLang === "en" ? "am" : "en");
+});
+
+byId("verify-ticket-button").addEventListener("click", openVerifyDialog);
+
 byId("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const from = byId("origin").value;
@@ -708,6 +961,13 @@ byId("search-form").addEventListener("submit", (event) => {
   }
   loadTrips({ from, to });
   byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+[dateInput, byId("passengers")].forEach((control) => {
+  control.addEventListener("change", () => {
+    loadTrips(activeFilters);
+    loadDepartureBoard(selectedBoardHub);
+  });
 });
 
 byId("swap-locations").addEventListener("click", (event) => {
@@ -752,12 +1012,38 @@ document.querySelector(".quick-routes").addEventListener("click", (event) => {
   byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+document.querySelector(".network-map")?.addEventListener("click", (event) => {
+  const node = event.target.closest("[data-map-city]");
+  if (!node) return;
+  selectCityFromExplorer(node.dataset.mapCity);
+});
+
+document.querySelector(".network-map")?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const node = event.target.closest("[data-map-city]");
+  if (!node) return;
+  event.preventDefault();
+  selectCityFromExplorer(node.dataset.mapCity);
+});
+
+document.querySelector(".network-map")?.addEventListener("mouseover", (event) => {
+  const node = event.target.closest("[data-map-city]");
+  const hint = byId("map-hover-hint");
+  if (hint) hint.textContent = node ? `VIEW ${node.dataset.mapCity.toUpperCase()}` : "CLICK A CITY HUB";
+});
+
 byId("trip-list").addEventListener("click", (event) => {
   const moreButton = event.target.closest("[data-load-more]");
   if (moreButton) {
     moreButton.disabled = true;
     moreButton.textContent = "Loading more departures…";
     loadTrips(activeFilters, true);
+    return;
+  }
+  const connBtn = event.target.closest("[data-conn-trip-id]");
+  if (connBtn) {
+    const trip = connectionTripsMap.get(connBtn.dataset.connTripId);
+    if (trip) openSeatPicker(trip);
     return;
   }
   const button = event.target.closest("[data-trip-id]");
@@ -789,15 +1075,7 @@ byId("corridor-tabs").addEventListener("click", (event) => {
 byId("hub-grid").addEventListener("click", (event) => {
   const card = event.target.closest("[data-hub-city]");
   if (!card) return;
-  const city = card.dataset.hubCity;
-  const origin = byId("origin");
-  const destination = byId("destination");
-  if (origin.value === city) {
-    origin.value = city === "Addis Ababa" ? "Gondar" : "Addis Ababa";
-  }
-  destination.value = city;
-  loadTrips({ from: origin.value, to: city });
-  byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  selectCityFromExplorer(card.dataset.hubCity);
 });
 
 byId("operator-grid").addEventListener("click", (event) => {
@@ -818,11 +1096,44 @@ dialog.addEventListener("input", (event) => {
   if (event.target.id === "history-search-input") {
     renderBookingHistoryList(event.target.value);
   }
+  if (event.target.id === "passenger-fan") {
+    const digits = event.target.value.replace(/\D/g, "").slice(0, 16);
+    event.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    const hint = byId("fan-status-hint");
+    if (hint) {
+      const valid = digits.length === 16 && !/^(\d)\1{15}$/.test(digits);
+      hint.className = `fan-hint ${valid ? "valid" : digits.length === 16 ? "invalid" : ""}`;
+      hint.textContent = valid
+        ? `✓ 16-digit Fayda FAN linked (ends in ${digits.slice(-4)})`
+        : digits.length === 16
+          ? "Repeated-digit FAN numbers are not accepted."
+          : `${digits.length} / 16 digits entered`;
+    }
+  }
 });
 
 dialog.addEventListener("click", async (event) => {
   if (event.target === dialog) {
     dialog.close();
+    return;
+  }
+  if (event.target.closest("#fill-sample-fan")) {
+    const fanInput = byId("passenger-fan");
+    if (fanInput) {
+      fanInput.value = "4829 1037 5642 8913";
+      fanInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    return;
+  }
+  const autoSeatBtn = event.target.closest("[data-seat-auto]");
+  if (autoSeatBtn) {
+    const mode = autoSeatBtn.dataset.seatAuto;
+    if (mode === "clear") {
+      selectedSeats.clear();
+      renderSeatPicker();
+    } else {
+      autoPickSeats(mode);
+    }
     return;
   }
   if (event.target.closest("#lock-seats-btn")) {
@@ -836,6 +1147,17 @@ dialog.addEventListener("click", async (event) => {
   }
   if (event.target.closest("#print-pass-btn")) {
     window.print();
+    return;
+  }
+  const returnBtn = event.target.closest("[data-return-from]");
+  if (returnBtn) {
+    const from = returnBtn.dataset.returnFrom;
+    const to = returnBtn.dataset.returnTo;
+    dialog.close();
+    byId("origin").value = from;
+    byId("destination").value = to;
+    loadTrips({ from, to });
+    byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
   const copyBtn = event.target.closest("[data-copy-ref]");
@@ -875,6 +1197,7 @@ dialog.addEventListener("click", async (event) => {
 
 dialog.addEventListener("submit", (event) => {
   if (event.target.id === "passenger-form") createBooking(event);
+  if (event.target.id === "verify-form") handleVerifySubmit(event);
 });
 
 dateInput.min = localDateString();
