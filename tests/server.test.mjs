@@ -45,24 +45,32 @@ test("locations and trip search cover expanded Ethiopian routes", async () => {
     assert.deepEqual(await health.json(), { status: "ok", mode: "demo" });
 
     const locationsResponse = await fetch(`${url}/api/locations`);
-    const { locations } = await locationsResponse.json();
-    assert.ok(locations.length >= 34);
+    const { locations, countrysideTowns } = await locationsResponse.json();
+    assert.ok(locations.length >= 60);
+    assert.ok(countrysideTowns.length >= 26);
     assert.ok(locations.includes("Lalibela"));
-    assert.ok(locations.includes("Harar"));
-    assert.ok(locations.includes("Wolaita Sodo"));
-    assert.ok(locations.includes("Jijiga"));
-    assert.ok(locations.includes("Semera"));
-    assert.ok(locations.includes("Gambela"));
+    assert.ok(locations.includes("Debark"));
+    assert.ok(locations.includes("Konso"));
+    assert.ok(locations.includes("Jinka"));
+    assert.ok(locations.includes("Bonga"));
+    assert.ok(locations.includes("Gode"));
 
     const networkResponse = await fetch(`${url}/api/network`);
     const network = await networkResponse.json();
-    assert.ok(network.stats.totalLocations >= 34);
-    assert.ok(network.stats.totalTrips >= 120);
+    assert.ok(network.stats.totalLocations >= 60);
+    assert.ok(network.stats.totalCountryside >= 26);
+    assert.ok(network.stats.totalTrips >= 190);
     assert.ok(network.operators.length >= 6);
-    assert.equal(network.corridors.length, 4);
+    assert.equal(network.corridors.length, 5);
 
     const allTrips = await search(url);
-    assert.ok((await allTrips.json()).total >= 120);
+    assert.ok((await allTrips.json()).total >= 190);
+
+    const countrysideTrip = await search(url, {
+      from: "Gondar",
+      to: "Debark",
+    });
+    assert.equal((await countrysideTrip.json()).trips.length, 1);
 
     const filteredByCompany = await fetch(
       `${url}/api/trips?travelDate=${futureDate()}&company=Abay%20Bus&sort=fare_asc`
@@ -183,14 +191,25 @@ test("booking validates passenger data and cancellation returns seats", async ()
       holdId: hold.id,
       passengerName: "Solomon",
       phone: "12345",
+      nationalIdFan: "4829103756428913",
       travelDate,
     });
     assert.equal(invalid.status, 400);
+
+    const invalidFan = await post(url, "/api/bookings", {
+      holdId: hold.id,
+      passengerName: "Solomon Geta",
+      phone: "+251912345678",
+      nationalIdFan: "12345",
+      travelDate,
+    });
+    assert.equal(invalidFan.status, 400);
 
     const invalidDate = await post(url, "/api/bookings", {
       holdId: hold.id,
       passengerName: "Solomon Geta",
       phone: "+251912345678",
+      nationalIdFan: "4829103756428913",
       travelDate: "2026-02-31",
     });
     assert.equal(invalidDate.status, 400);
@@ -199,6 +218,7 @@ test("booking validates passenger data and cancellation returns seats", async ()
       holdId: hold.id,
       passengerName: "Solomon Geta",
       phone: "+251912345678",
+      nationalIdFan: "4829 1037 5642 8913",
       travelDate,
     });
     assert.equal(valid.status, 201);
@@ -207,6 +227,8 @@ test("booking validates passenger data and cancellation returns seats", async ()
     assert.equal(booking.totalFare, 290000);
     assert.equal(booking.status, "confirmed-demo");
     assert.equal(booking.phone, undefined);
+    assert.equal(booking.nationalIdFan, undefined);
+    assert.equal(booking.fanMasked, "**** **** **** 8913");
     assert.equal(booking.ticketCode, undefined);
 
     const cancelled = await post(
@@ -239,5 +261,27 @@ test("booking validates passenger data and cancellation returns seats", async ()
     assert.equal(bookings[0].reference, booking.reference);
     assert.equal(bookings[0].status, "cancelled-demo");
     assert.equal(bookings[0].phone, undefined);
+
+    const lookupFound = await fetch(`${url}/api/bookings/${booking.reference}`);
+    assert.equal(lookupFound.status, 200);
+    const lookedUp = await lookupFound.json();
+    assert.equal(lookedUp.booking.reference, booking.reference);
+    assert.equal(lookedUp.booking.phone, undefined);
+
+    const lookupMissing = await fetch(`${url}/api/bookings/ST-DOESNOTEXIST`);
+    assert.equal(lookupMissing.status, 404);
+
+    const connectingResponse = await search(url, {
+      from: "Dire Dawa",
+      to: "Gondar",
+      travelDate,
+    });
+    const connectingData = await connectingResponse.json();
+    assert.equal(connectingData.trips.length, 0);
+    assert.ok(Array.isArray(connectingData.connections));
+    assert.ok(connectingData.connections.length >= 1);
+    assert.equal(connectingData.connections[0].leg1.from, "Dire Dawa");
+    assert.equal(connectingData.connections[0].leg2.to, "Gondar");
+    assert.ok(connectingData.connections[0].totalFare > 0);
   });
 });
