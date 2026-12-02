@@ -46,13 +46,31 @@ test("locations and trip search cover expanded Ethiopian routes", async () => {
 
     const locationsResponse = await fetch(`${url}/api/locations`);
     const { locations } = await locationsResponse.json();
-    assert.ok(locations.length >= 18);
+    assert.ok(locations.length >= 34);
     assert.ok(locations.includes("Lalibela"));
     assert.ok(locations.includes("Harar"));
     assert.ok(locations.includes("Wolaita Sodo"));
+    assert.ok(locations.includes("Jijiga"));
+    assert.ok(locations.includes("Semera"));
+    assert.ok(locations.includes("Gambela"));
+
+    const networkResponse = await fetch(`${url}/api/network`);
+    const network = await networkResponse.json();
+    assert.ok(network.stats.totalLocations >= 34);
+    assert.ok(network.stats.totalTrips >= 120);
+    assert.ok(network.operators.length >= 6);
+    assert.equal(network.corridors.length, 4);
 
     const allTrips = await search(url);
-    assert.ok((await allTrips.json()).total >= 50);
+    assert.ok((await allTrips.json()).total >= 120);
+
+    const filteredByCompany = await fetch(
+      `${url}/api/trips?travelDate=${futureDate()}&company=Abay%20Bus&sort=fare_asc`
+    );
+    const abayData = await filteredByCompany.json();
+    assert.ok(abayData.trips.length >= 4);
+    assert.ok(abayData.trips.every((trip) => trip.company === "Abay Bus"));
+    assert.ok(abayData.trips[0].fare <= abayData.trips[abayData.trips.length - 1].fare);
 
     const firstPageResponse = await fetch(
       `${url}/api/trips?travelDate=${futureDate()}&limit=6&offset=0`
