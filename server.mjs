@@ -19,33 +19,57 @@ const mimeTypes = {
 const locations = [
   "Addis Ababa",
   "Adama",
+  "Ambo",
   "Arba Minch",
+  "Asosa",
   "Axum",
   "Bahir Dar",
+  "Bale Robe",
+  "Bishoftu",
   "Debre Birhan",
   "Debre Markos",
+  "Debre Tabor",
   "Dessie",
+  "Dilla",
   "Dire Dawa",
+  "Gambela",
   "Gondar",
   "Harar",
   "Hawassa",
+  "Hosaena",
+  "Jijiga",
   "Jimma",
+  "Kombolcha",
   "Lalibela",
   "Mekelle",
+  "Mizan Teferi",
   "Nekemte",
+  "Semera",
   "Shashamane",
+  "Shire",
+  "Weldiya",
   "Wolaita Sodo",
+  "Wolkite",
+  "Ziway",
 ];
 
 const routeDefinitions = [
   { from: "Addis Ababa", to: "Gondar", departure: "05:30", minutes: 630, fare: 145000, seats: 40, company: "Selam Bus", bus: "Executive coach", amenities: ["Wi-Fi", "AC", "USB"], id: "trip-addis-gondar" },
-  { from: "Addis Ababa", to: "Gondar", departure: "07:00", minutes: 670, fare: 119000, seats: 40, company: "Golden Bus", bus: "Standard coach", amenities: ["AC", "Reclining seats"], id: "trip-addis-gondar-late" },
+  { from: "Addis Ababa", to: "Gondar", departure: "07:00", minutes: 670, fare: 119000, seats: 40, company: "Golden Bus", bus: "Standard coach", amenities: ["AC", "Reclining seats"], id: "trip-addis-gondar-late", suffix: "-late" },
   { from: "Addis Ababa", to: "Bahir Dar", departure: "06:15", minutes: 570, fare: 128000, seats: 36, company: "Sky Bus", bus: "Luxury coach", amenities: ["AC", "USB", "Refreshments"], id: "trip-addis-bahir-dar" },
+  { from: "Addis Ababa", to: "Bahir Dar", departure: "05:15", reverseDeparture: "06:00", minutes: 555, fare: 136000, seats: 40, company: "Abay Bus", bus: "Executive coach", amenities: ["Wi-Fi", "AC", "USB"], suffix: "-express" },
   { from: "Addis Ababa", to: "Adama", departure: "05:15", minutes: 90, fare: 25000, seats: 42, company: "Selam Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Adama", departure: "08:30", reverseDeparture: "10:30", minutes: 95, fare: 22000, seats: 40, company: "Oda Bus", bus: "Standard coach", amenities: ["AC", "USB"], suffix: "-mid" },
+  { from: "Addis Ababa", to: "Adama", departure: "14:00", reverseDeparture: "16:30", minutes: 90, fare: 28000, seats: 36, company: "Sky Bus", bus: "Luxury coach", amenities: ["Wi-Fi", "AC", "Refreshments"], suffix: "-pm" },
   { from: "Addis Ababa", to: "Hawassa", departure: "06:00", minutes: 270, fare: 55000, seats: 40, company: "Selam Bus", bus: "Executive coach", amenities: ["AC", "USB", "Wi-Fi"] },
+  { from: "Addis Ababa", to: "Hawassa", departure: "07:30", reverseDeparture: "08:00", minutes: 255, fare: 64000, seats: 36, company: "Sky Bus", bus: "Luxury coach", amenities: ["Wi-Fi", "AC", "Refreshments"], suffix: "-vip" },
+  { from: "Addis Ababa", to: "Hawassa", departure: "13:00", reverseDeparture: "13:30", minutes: 275, fare: 52000, seats: 40, company: "Habesha Coach", bus: "Standard coach", amenities: ["AC", "USB"], suffix: "-pm" },
   { from: "Addis Ababa", to: "Mekelle", departure: "04:45", minutes: 675, fare: 155000, seats: 40, company: "Golden Bus", bus: "Luxury coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Mekelle", departure: "05:30", reverseDeparture: "05:45", minutes: 660, fare: 168000, seats: 36, company: "Selam Bus", bus: "Luxury coach", amenities: ["Wi-Fi", "AC", "Refreshments"], suffix: "-vip" },
   { from: "Addis Ababa", to: "Dire Dawa", departure: "05:45", minutes: 420, fare: 90000, seats: 38, company: "Sky Bus", bus: "Executive coach", amenities: ["AC", "Refreshments"] },
+  { from: "Addis Ababa", to: "Dire Dawa", departure: "07:00", reverseDeparture: "08:15", minutes: 435, fare: 84000, seats: 40, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"], suffix: "-morning" },
   { from: "Addis Ababa", to: "Jimma", departure: "06:00", minutes: 330, fare: 68000, seats: 40, company: "Selam Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Jimma", departure: "07:15", reverseDeparture: "07:45", minutes: 345, fare: 61000, seats: 40, company: "Oda Bus", bus: "Standard coach", amenities: ["AC", "Reclining seats"], suffix: "-std" },
   { from: "Addis Ababa", to: "Arba Minch", departure: "05:30", minutes: 540, fare: 110000, seats: 36, company: "Sky Bus", bus: "Luxury coach", amenities: ["AC", "Refreshments"] },
   { from: "Addis Ababa", to: "Dessie", departure: "06:00", minutes: 360, fare: 75000, seats: 40, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
   { from: "Addis Ababa", to: "Debre Markos", departure: "06:30", minutes: 300, fare: 62000, seats: 40, company: "Selam Bus", bus: "Executive coach", amenities: ["AC", "Wi-Fi"] },
@@ -56,14 +80,87 @@ const routeDefinitions = [
   { from: "Addis Ababa", to: "Debre Birhan", departure: "06:45", minutes: 180, fare: 36000, seats: 40, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
   { from: "Addis Ababa", to: "Nekemte", departure: "06:00", minutes: 390, fare: 80000, seats: 40, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
   { from: "Addis Ababa", to: "Harar", departure: "05:30", minutes: 510, fare: 105000, seats: 40, company: "Sky Bus", bus: "Executive coach", amenities: ["AC", "Wi-Fi"] },
+  { from: "Addis Ababa", to: "Harar", departure: "06:15", reverseDeparture: "06:30", minutes: 520, fare: 99000, seats: 40, company: "Habesha Coach", bus: "Executive coach", amenities: ["AC", "USB"], suffix: "-exp" },
+  { from: "Addis Ababa", to: "Ambo", departure: "06:30", reverseDeparture: "08:00", minutes: 150, fare: 32000, seats: 40, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Asosa", departure: "04:45", reverseDeparture: "05:00", minutes: 780, fare: 165000, seats: 36, company: "Habesha Coach", bus: "Luxury coach", amenities: ["AC", "USB", "Refreshments"] },
+  { from: "Addis Ababa", to: "Bale Robe", departure: "05:30", reverseDeparture: "06:00", minutes: 510, fare: 108000, seats: 40, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Bishoftu", departure: "07:00", reverseDeparture: "09:00", minutes: 60, fare: 18000, seats: 42, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Addis Ababa", to: "Debre Tabor", departure: "05:15", reverseDeparture: "05:45", minutes: 600, fare: 132000, seats: 40, company: "Abay Bus", bus: "Executive coach", amenities: ["AC", "Wi-Fi", "USB"] },
+  { from: "Addis Ababa", to: "Dilla", departure: "06:00", reverseDeparture: "06:30", minutes: 390, fare: 84000, seats: 40, company: "Habesha Coach", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Gambela", departure: "04:30", reverseDeparture: "05:00", minutes: 810, fare: 172000, seats: 36, company: "Habesha Coach", bus: "Luxury coach", amenities: ["AC", "USB", "Refreshments"] },
+  { from: "Addis Ababa", to: "Hosaena", departure: "06:30", reverseDeparture: "07:30", minutes: 270, fare: 58000, seats: 40, company: "Selam Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Jijiga", departure: "05:00", reverseDeparture: "05:30", minutes: 660, fare: 142000, seats: 36, company: "Sky Bus", bus: "Luxury coach", amenities: ["Wi-Fi", "AC", "Refreshments"] },
+  { from: "Addis Ababa", to: "Kombolcha", departure: "06:15", reverseDeparture: "07:15", minutes: 375, fare: 78000, seats: 40, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Mizan Teferi", departure: "05:00", reverseDeparture: "05:30", minutes: 630, fare: 136000, seats: 40, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Semera", departure: "05:30", reverseDeparture: "06:00", minutes: 600, fare: 128000, seats: 36, company: "Abay Bus", bus: "Luxury coach", amenities: ["AC", "Refreshments"] },
+  { from: "Addis Ababa", to: "Shire", departure: "04:30", reverseDeparture: "04:45", minutes: 870, fare: 185000, seats: 36, company: "Selam Bus", bus: "Luxury coach", amenities: ["Wi-Fi", "AC", "Refreshments"] },
+  { from: "Addis Ababa", to: "Weldiya", departure: "05:30", reverseDeparture: "06:15", minutes: 480, fare: 102000, seats: 40, company: "Abay Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Addis Ababa", to: "Wolkite", departure: "07:15", reverseDeparture: "09:30", minutes: 195, fare: 42000, seats: 40, company: "Oda Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Addis Ababa", to: "Ziway", departure: "07:30", reverseDeparture: "10:00", minutes: 165, fare: 36000, seats: 40, company: "Sky Bus", bus: "Standard coach", amenities: ["AC", "USB"] },
   { from: "Bahir Dar", to: "Gondar", departure: "06:30", minutes: 210, fare: 52000, seats: 36, company: "Sky Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
   { from: "Bahir Dar", to: "Dessie", departure: "06:00", minutes: 330, fare: 65000, seats: 36, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Bahir Dar", to: "Debre Tabor", departure: "07:30", reverseDeparture: "10:00", minutes: 120, fare: 30000, seats: 36, company: "Abay Bus", bus: "Standard coach", amenities: ["AC"] },
   { from: "Dessie", to: "Mekelle", departure: "06:00", minutes: 300, fare: 62000, seats: 40, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Dessie", to: "Weldiya", departure: "07:30", reverseDeparture: "11:00", minutes: 150, fare: 35000, seats: 40, company: "Abay Bus", bus: "Standard coach", amenities: ["AC"] },
   { from: "Mekelle", to: "Axum", departure: "07:00", minutes: 270, fare: 65000, seats: 36, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Mekelle", to: "Shire", departure: "06:30", reverseDeparture: "08:00", minutes: 240, fare: 58000, seats: 36, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Gondar", to: "Shire", departure: "06:00", reverseDeparture: "06:30", minutes: 300, fare: 74000, seats: 36, company: "Abay Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Weldiya", to: "Lalibela", departure: "07:00", reverseDeparture: "08:30", minutes: 180, fare: 46000, seats: 36, company: "Abay Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Weldiya", to: "Semera", departure: "06:30", reverseDeparture: "07:30", minutes: 270, fare: 64000, seats: 36, company: "Golden Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
   { from: "Adama", to: "Dire Dawa", departure: "06:00", minutes: 300, fare: 68000, seats: 40, company: "Sky Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Adama", to: "Bishoftu", departure: "08:00", reverseDeparture: "09:30", minutes: 60, fare: 16000, seats: 40, company: "Oda Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Adama", to: "Ziway", departure: "07:30", reverseDeparture: "10:15", minutes: 110, fare: 26000, seats: 40, company: "Sky Bus", bus: "Standard coach", amenities: ["AC"] },
   { from: "Hawassa", to: "Arba Minch", departure: "07:00", minutes: 240, fare: 58000, seats: 36, company: "Golden Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Hawassa", to: "Dilla", departure: "08:00", reverseDeparture: "11:00", minutes: 105, fare: 26000, seats: 36, company: "Habesha Coach", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Hawassa", to: "Shashamane", departure: "08:30", reverseDeparture: "10:00", minutes: 45, fare: 15000, seats: 40, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Hosaena", to: "Wolaita Sodo", departure: "07:30", reverseDeparture: "10:30", minutes: 120, fare: 28000, seats: 36, company: "Habesha Coach", bus: "Standard coach", amenities: ["AC"] },
   { from: "Jimma", to: "Nekemte", departure: "06:30", minutes: 270, fare: 55000, seats: 36, company: "Selam Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Jimma", to: "Mizan Teferi", departure: "07:00", reverseDeparture: "08:00", minutes: 240, fare: 56000, seats: 36, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
   { from: "Harar", to: "Dire Dawa", departure: "07:30", minutes: 90, fare: 22000, seats: 36, company: "Sky Bus", bus: "Standard coach", amenities: ["AC"] },
+  { from: "Dire Dawa", to: "Jijiga", departure: "07:00", reverseDeparture: "09:30", minutes: 180, fare: 42000, seats: 36, company: "Sky Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+  { from: "Bale Robe", to: "Shashamane", departure: "06:30", reverseDeparture: "07:30", minutes: 240, fare: 54000, seats: 40, company: "Oda Bus", bus: "Executive coach", amenities: ["AC", "USB"] },
+];
+
+const terminalByCity = {
+  "Addis Ababa": "Lamberet & Meskel Central Terminal",
+  Adama: "Adama Intercity Bay",
+  "Bahir Dar": "Lake Tana Regional Terminal",
+  Gondar: "Azezo Coach Terminal",
+  Hawassa: "Hawassa Bus Station",
+  Mekelle: "Mekelle Central Terminal",
+  "Dire Dawa": "Dire Dawa Transit Hub",
+  Jimma: "Jimma Coach Terminal",
+};
+
+const regionalCorridors = [
+  {
+    id: "northern",
+    name: "Northern Heritage Corridor",
+    region: "Amhara & Tigray",
+    summary: "Highland routes linking historic royal cities, rock-hewn shrines, and Lake Tana.",
+    cities: ["Bahir Dar", "Gondar", "Lalibela", "Debre Tabor", "Mekelle", "Axum", "Shire", "Dessie", "Weldiya", "Debre Markos", "Debre Birhan"],
+  },
+  {
+    id: "rift",
+    name: "Rift Valley & Southern Lakes",
+    region: "Sidama & South Ethiopia",
+    summary: "Scenic lakeside highways to resorts, coffee highlands, and southern trade hubs.",
+    cities: ["Hawassa", "Arba Minch", "Shashamane", "Dilla", "Wolaita Sodo", "Hosaena", "Ziway", "Bishoftu", "Adama"],
+  },
+  {
+    id: "eastern",
+    name: "Eastern & Afar Gateway",
+    region: "Dire Dawa, Harari, Somali & Afar",
+    summary: "Express eastern rail-road connections across walled Harar, Dire Dawa, Jijiga, and Semera.",
+    cities: ["Dire Dawa", "Harar", "Jijiga", "Semera", "Kombolcha", "Bale Robe"],
+  },
+  {
+    id: "western",
+    name: "Western Coffee & Frontier",
+    region: "Oromia, Gambela & Benishangul",
+    summary: "Long-distance western coaches to lush coffee forests, tea estates, and border capitals.",
+    cities: ["Jimma", "Nekemte", "Ambo", "Wolkite", "Mizan Teferi", "Asosa", "Gambela"],
+  },
 ];
 
 function slug(value) {
@@ -92,6 +189,8 @@ function createTrip(route, from, to, departure, id) {
     departure,
     arrival: addMinutes(departure, route.minutes),
     duration: formatDuration(route.minutes),
+    minutes: route.minutes,
+    terminal: terminalByCity[from] ?? `${from} Central Bus Terminal`,
     bus: route.bus,
     amenities: route.amenities,
     fare: route.fare,
@@ -99,12 +198,19 @@ function createTrip(route, from, to, departure, id) {
   };
 }
 
+function durationToMinutes(duration) {
+  const match = String(duration ?? "").match(/(\d+)h(?:\s+(\d+)m)?/);
+  if (!match) return 0;
+  return Number(match[1]) * 60 + Number(match[2] ?? 0);
+}
+
 const seedTrips = routeDefinitions.flatMap((route) => {
-  const routeId = route.id ?? `trip-${slug(route.from)}-${slug(route.to)}`;
-  const reverseId = `trip-${slug(route.to)}-${slug(route.from)}${route.id === "trip-addis-gondar-late" ? "-late" : ""}`;
+  const suffix = route.suffix ?? "";
+  const routeId = route.id ?? `trip-${slug(route.from)}-${slug(route.to)}${suffix}`;
+  const reverseId = `trip-${slug(route.to)}-${slug(route.from)}${suffix}`;
   return [
     createTrip(route, route.from, route.to, route.departure, routeId),
-    createTrip(route, route.to, route.from, "07:00", reverseId),
+    createTrip(route, route.to, route.from, route.reverseDeparture ?? "07:00", reverseId),
   ];
 });
 
@@ -196,9 +302,20 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
     }
     const existingTripIds = new Set(state.trips.map((trip) => trip.id));
     const missingTrips = seedTrips.filter((trip) => !existingTripIds.has(trip.id));
-    state.version = 2;
+    let updated = missingTrips.length > 0;
+    state.version = 3;
     state.trips.push(...missingTrips);
-    if (missingTrips.length) await saveState();
+    for (const trip of state.trips) {
+      if (!trip.minutes) {
+        trip.minutes = durationToMinutes(trip.duration);
+        updated = true;
+      }
+      if (!trip.terminal) {
+        trip.terminal = terminalByCity[trip.from] ?? `${trip.from} Central Bus Terminal`;
+        updated = true;
+      }
+    }
+    if (updated) await saveState();
     return state;
   }
 
@@ -256,9 +373,61 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
       await loadState();
       pruneExpiredHolds();
 
+      if (request.method === "GET" && url.pathname === "/api/network") {
+        const operatorsMap = new Map();
+        const minFareByCity = new Map();
+        const routeCountByCity = new Map();
+        for (const trip of state.trips) {
+          const entry = operatorsMap.get(trip.company) ?? {
+            name: trip.company,
+            initial: trip.companyInitial,
+            tripCount: 0,
+            classes: new Set(),
+          };
+          entry.tripCount += 1;
+          entry.classes.add(trip.bus);
+          operatorsMap.set(trip.company, entry);
+
+          for (const city of [trip.from, trip.to]) {
+            routeCountByCity.set(city, (routeCountByCity.get(city) ?? 0) + 1);
+            const prev = minFareByCity.get(city);
+            if (!prev || trip.fare < prev) minFareByCity.set(city, trip.fare);
+          }
+        }
+        const corridors = regionalCorridors.map((corridor) => ({
+          ...corridor,
+          hubs: corridor.cities.map((city) => ({
+            city,
+            minFare: minFareByCity.get(city) ?? null,
+            routes: routeCountByCity.get(city) ?? 0,
+          })),
+        }));
+        const operators = [...operatorsMap.values()].map((op) => ({
+          name: op.name,
+          initial: op.initial,
+          tripCount: op.tripCount,
+          classes: [...op.classes],
+        }));
+        return sendJson(response, 200, {
+          locations,
+          operators,
+          corridors,
+          stats: {
+            totalLocations: locations.length,
+            totalTrips: state.trips.length,
+            totalOperators: operators.length,
+            activeBookings: state.bookings.filter((b) => b.status !== "cancelled-demo").length,
+          },
+        });
+      }
+
       if (request.method === "GET" && url.pathname === "/api/trips") {
         const from = (url.searchParams.get("from") ?? "").trim().toLowerCase();
         const to = (url.searchParams.get("to") ?? "").trim().toLowerCase();
+        const company = (url.searchParams.get("company") ?? "").trim().toLowerCase();
+        const busClass = (url.searchParams.get("busClass") ?? "").trim().toLowerCase();
+        const timeWindow = (url.searchParams.get("timeWindow") ?? "").trim().toLowerCase();
+        const sort = (url.searchParams.get("sort") ?? "departure_asc").trim().toLowerCase();
         const travelDate = url.searchParams.get("travelDate") ?? addisDate();
         const passengerCount = Number(url.searchParams.get("passengers") ?? "1");
         if (!isValidTravelDate(travelDate)) {
@@ -276,10 +445,16 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
         if (from && to && from === to) {
           return sendJson(response, 400, { error: "Departure and destination must be different." });
         }
-        const trips = state.trips
+        let trips = state.trips
           .filter((trip) =>
             (!from || trip.from.toLowerCase() === from) &&
-            (!to || trip.to.toLowerCase() === to)
+            (!to || trip.to.toLowerCase() === to) &&
+            (!company || trip.company.toLowerCase() === company) &&
+            (!busClass || trip.bus.toLowerCase().includes(busClass)) &&
+            (!timeWindow ||
+              (timeWindow === "early" && trip.departure < "06:00") ||
+              (timeWindow === "morning" && trip.departure >= "06:00" && trip.departure < "12:00") ||
+              (timeWindow === "afternoon" && trip.departure >= "12:00"))
           )
           .map((trip) => {
             const available = new Set(availableSeats(trip.id, travelDate));
@@ -291,6 +466,16 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
             return { ...trip, travelDate, unavailableSeats, availableSeats: available.size };
           })
           .filter(Boolean);
+        const sorters = {
+          departure_asc: (a, b) => a.departure.localeCompare(b.departure),
+          fare_asc: (a, b) => a.fare - b.fare || a.departure.localeCompare(b.departure),
+          fare_desc: (a, b) => b.fare - a.fare || a.departure.localeCompare(b.departure),
+          duration_asc: (a, b) => (a.minutes ?? durationToMinutes(a.duration)) - (b.minutes ?? durationToMinutes(b.duration)),
+          seats_desc: (a, b) => b.availableSeats - a.availableSeats,
+        };
+        if (sorters[sort]) {
+          trips = trips.slice().sort(sorters[sort]);
+        }
         const limit = Number(url.searchParams.get("limit") ?? "100");
         const offset = Number(url.searchParams.get("offset") ?? "0");
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
@@ -410,6 +595,10 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
           if (!trip) {
             return sendJson(response, 404, { error: "Trip not found." });
           }
+          const allowedPayments = new Set(["Telebirr", "CBE Birr", "Chapa", "Bank Card", "Demo Checkout"]);
+          const requestedPayment = typeof input.paymentMethod === "string" ? input.paymentMethod.trim() : "";
+          const paymentMethod = allowedPayments.has(requestedPayment) ? requestedPayment : "Demo Checkout";
+          const gateNumber = (trip.id.length % 6) + 1;
           const booking = {
             id: randomUUID(),
             reference: `ST-${randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`,
@@ -418,6 +607,12 @@ export function createAppServer({ databasePath = defaultDatabase } = {}) {
             from: trip.from,
             to: trip.to,
             departure: trip.departure,
+            arrival: trip.arrival,
+            duration: trip.duration,
+            bus: trip.bus,
+            terminal: trip.terminal ?? `${trip.from} Central Bus Terminal`,
+            boardingGate: `Gate ${String.fromCharCode(64 + gateNumber)}${gateNumber}`,
+            paymentMethod,
             travelDate: input.travelDate,
             passengerName: name,
             phone,
