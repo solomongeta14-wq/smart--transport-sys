@@ -1,10 +1,12 @@
 # Wayfare — Smart Transportation
 
 A mobile-friendly intercity bus-booking MVP for Ethiopia, built from the supplied
-Smart Transportation requirements. It includes a small Node.js API, a responsive
-booking experience, 18 Ethiopian departure/destination locations, 50+ directional
-sample trips, date-specific seat holds, Ethiopian phone validation, and demo
-booking cancellation.
+Smart Transportation requirements. It includes a zero-dependency Node.js API, an
+official Ethiopian intercity portal (`EN / አማ`), 60 Ethiopian departure/destination
+locations (34 major hubs and 26 countryside/woreda towns), 204 directional sample
+trips, 1-stop connecting route discovery, date-specific seat holds, Ethiopian phone
+and 16-digit National ID (Fayda FAN) format validation, digital boarding passes,
+ticket verification, and demo booking cancellation.
 
 ## Run locally
 
@@ -23,9 +25,9 @@ choose another local port.
 
 ## Try the booking flow
 
-1. Pick a departure, destination, date and passenger count.
-2. Select a trip and seats, then enter a passenger name and Ethiopian mobile number.
-3. Submit to create a sample booking and inspect the demo reference.
+1. Pick a departure, destination (major city or countryside town), date, and passenger count.
+2. Select a trip (or 1-stop connecting legs) and seats, then enter a passenger name, Ethiopian mobile number, and 16-digit National ID (Fayda FAN).
+3. Submit to create a sample booking and inspect the Fayda-linked digital boarding pass and reference.
 
 Seat holds expire after five minutes. Seat inventory is scoped to the selected
 travel date, and requests are serialized within one running process so concurrent
@@ -52,12 +54,14 @@ decimal database type, not floating-point values.
 ## API preview
 
 - `GET /api/health` — demo health check
-- `GET /api/locations` — supported Ethiopian cities
-- `GET /api/trips?from=Addis%20Ababa&to=Gondar&travelDate=YYYY-MM-DD&passengers=1&limit=6&offset=0` — paginated trip search and dated seat availability
+- `GET /api/locations` — supported Ethiopian cities and countryside towns
+- `GET /api/network` — operators, regional corridors, countryside hubs, and live counts
+- `GET /api/trips?from=Addis%20Ababa&to=Gondar&travelDate=YYYY-MM-DD&passengers=1&limit=6&offset=0` — paginated trip search, filters/sorting, dated seat availability, and 1-stop connections
 - `POST /api/holds` — reserve seats for a specific trip date and passenger count
 - `DELETE /api/holds/:id` — release a temporary seat hold
-- `POST /api/bookings` — validate passenger details and create a demo booking
+- `POST /api/bookings` — validate passenger details (including 16-digit Fayda FAN) and create a demo booking
 - `GET /api/bookings` — list sanitized local demo booking summaries
+- `GET /api/bookings/:reference` — verify a demo booking summary by reference
 - `POST /api/bookings/:reference/cancel` — cancel a demo booking and release its seats
 
 ## Supplied requirements
