@@ -3,50 +3,182 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f7f4">
-    <meta name="description" content="Find and book comfortable intercity bus journeys across Ethiopia.">
-    <title>Wayfare — Travel Ethiopia, beautifully</title>
+    <meta name="theme-color" content="#0f2920">
+    <meta name="description" content="Official Ethiopian Intercity Smart Transport Portal — search 34 cities, compare licensed coach operators, lock seats in real time, and issue digital boarding passes.">
+    <title>Wayfare Ethiopia — Official Intercity Transit &amp; Smart Booking</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="Wayfare home">
-        <span class="brand-mark" aria-hidden="true">w</span>
-        <span>wayfare<span class="brand-period">.</span></span>
-      </a>
-      <span class="demo-badge" title="Sample trips only. No real payments or tickets.">DEMO PREVIEW</span>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#search">Find a bus</a>
-        <a class="nav-link" href="#why-wayfare">Why Wayfare</a>
-        <a class="nav-link" href="#destinations">Destinations</a>
-      </nav>
-      <div class="header-actions">
-        <a class="help-link" href="mailto:hello@wayfare.et">Need help?</a>
-        <button class="account-button" id="my-trips-button" type="button">
-          <span class="account-icon" aria-hidden="true">↗</span>
-          <span>My trips</span>
-          <span class="trip-count" id="trip-count" hidden>0</span>
-        </button>
+    <div class="utility-bar">
+      <div class="utility-inner">
+        <span class="utility-status">
+          <span class="live-pulse" aria-hidden="true"></span>
+          National Intercity Booking Network · Simulation Preview
+        </span>
+        <span class="utility-meta">
+          <span id="live-eat-clock">EAT --:--</span>
+          <span class="utility-sep" aria-hidden="true">·</span>
+          <span>34 Cities Connected</span>
+          <span class="utility-sep" aria-hidden="true">·</span>
+          <a href="mailto:support@wayfare.et">Transit Support</a>
+        </span>
       </div>
-      <button class="mobile-menu" type="button" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span>
-      </button>
+    </div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Wayfare Ethiopia home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 15.5V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8.5M4 11h16M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">wayfare<span class="brand-period">.</span>et</span>
+            <span class="brand-sub">ETHIOPIA INTERCITY TRANSIT</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#search">Book Trip</a>
+          <a class="nav-link" href="#results">Schedules</a>
+          <a class="nav-link" href="#departures">Live Board</a>
+          <a class="nav-link" href="#destinations">Network</a>
+          <a class="nav-link" href="#operators">Operators</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="account-button" id="my-trips-button" type="button">
+            <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h4"/></svg>
+            <span>My Trips</span>
+            <span class="trip-count" id="trip-count" hidden>0</span>
+          </button>
+          <button class="mobile-menu" type="button" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
     </header>
 
     <main>
       <section class="hero" id="search">
-        <div class="hero-photo" aria-hidden="true"></div>
-        <div class="hero-content">
-          <div class="eyebrow"><span class="eyebrow-line"></span> A better way to get there</div>
-          <h1>Good journeys<br>start <span>here.</span></h1>
-          <p>Thoughtful bus travel, connecting you to<br class="desktop-break"> the places that feel like home.</p>
+        <div class="hero-backdrop" aria-hidden="true">
+          <div class="hero-grid"></div>
+          <div class="hero-glow hero-glow-1"></div>
+          <div class="hero-glow hero-glow-2"></div>
         </div>
-        <div class="hero-caption"><span class="caption-dot"></span> The road to a thousand stories</div>
+
+        <div class="hero-inner">
+          <div class="hero-content">
+            <div class="eyebrow anim-rise" style="--delay: 40ms">
+              <span class="eyebrow-dot"></span>
+              Official Smart Intercity Coach Network
+            </div>
+            <h1 class="anim-rise" style="--delay: 110ms">
+              Connected travel across <span>Ethiopia.</span>
+            </h1>
+            <p class="anim-rise" style="--delay: 180ms">
+              Search verified national bus operators across 34 cities, lock your preferred coach seat in real time, and receive an instant digital boarding pass.
+            </p>
+
+            <div class="hero-metrics anim-rise" style="--delay: 250ms">
+              <div class="metric-card">
+                <strong class="metric-value" data-count-target="34" id="stat-locations">34</strong>
+                <span>Cities &amp; Hubs</span>
+              </div>
+              <div class="metric-card">
+                <strong class="metric-value" data-count-target="130" id="stat-trips">130</strong>
+                <span>Daily Departures</span>
+              </div>
+              <div class="metric-card">
+                <strong class="metric-value" data-count-target="6" id="stat-operators">6</strong>
+                <span>Licensed Operators</span>
+              </div>
+              <div class="metric-card">
+                <strong class="metric-value">5 min</strong>
+                <span>Live Seat Hold</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-network-card anim-rise" style="--delay: 200ms" aria-hidden="true">
+            <div class="network-card-header">
+              <span>ETHIOPIAN CORRIDOR TELEMETRY</span>
+              <span class="network-pill">ACTIVE</span>
+            </div>
+            <svg class="network-map" viewBox="0 0 380 250" fill="none">
+              <defs>
+                <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#dced78" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.85"/>
+                </linearGradient>
+              </defs>
+              <!-- Subtle topographic rings -->
+              <circle cx="185" cy="128" r="42" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4"/>
+              <circle cx="185" cy="128" r="84" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 5"/>
+              <circle cx="185" cy="128" r="122" stroke="rgba(255,255,255,0.04)"/>
+
+              <!-- Animated route paths from Addis Ababa (185, 128) -->
+              <path class="map-arc" d="M185 128 Q145 86 122 62" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-2" d="M185 128 Q158 72 156 34" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-3" d="M185 128 Q208 66 226 30" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-4" d="M185 128 Q254 112 316 106" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-5" d="M185 128 Q186 178 176 216" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-6" d="M185 128 Q122 146 82 172" stroke="url(#routeGrad)" stroke-width="1.6"/>
+              <path class="map-arc arc-7" d="M122 62 Q138 48 156 34" stroke="rgba(220,237,120,0.45)" stroke-width="1.2"/>
+              <path class="map-arc arc-8" d="M316 106 Q340 112 352 122" stroke="rgba(110,231,183,0.45)" stroke-width="1.2"/>
+
+              <!-- Flowing pulse dots -->
+              <path class="map-pulse" d="M185 128 Q145 86 122 62"/>
+              <path class="map-pulse pulse-2" d="M185 128 Q208 66 226 30"/>
+              <path class="map-pulse pulse-3" d="M185 128 Q254 112 316 106"/>
+              <path class="map-pulse pulse-4" d="M185 128 Q186 178 176 216"/>
+              <path class="map-pulse pulse-5" d="M185 128 Q122 146 82 172"/>
+
+              <!-- City Nodes -->
+              <g class="map-node hub-node">
+                <circle cx="185" cy="128" r="11" fill="rgba(220,237,120,0.18)"/>
+                <circle cx="185" cy="128" r="5" fill="#dced78"/>
+                <text x="195" y="132">Addis Ababa</text>
+              </g>
+              <g class="map-node">
+                <circle cx="122" cy="62" r="3.5" fill="#6ee7b7"/>
+                <text x="64" y="65">Bahir Dar</text>
+              </g>
+              <g class="map-node">
+                <circle cx="156" cy="34" r="3.5" fill="#6ee7b7"/>
+                <text x="112" y="29">Gondar</text>
+              </g>
+              <g class="map-node">
+                <circle cx="226" cy="30" r="3.5" fill="#dced78"/>
+                <text x="234" y="33">Mekelle</text>
+              </g>
+              <g class="map-node">
+                <circle cx="316" cy="106" r="3.5" fill="#6ee7b7"/>
+                <text x="275" y="96">Dire Dawa</text>
+              </g>
+              <g class="map-node">
+                <circle cx="352" cy="122" r="3" fill="#dced78"/>
+                <text x="330" y="138">Jijiga</text>
+              </g>
+              <g class="map-node">
+                <circle cx="176" cy="216" r="3.5" fill="#6ee7b7"/>
+                <text x="186" y="220">Hawassa</text>
+              </g>
+              <g class="map-node">
+                <circle cx="82" cy="172" r="3.5" fill="#dced78"/>
+                <text x="42" y="176">Jimma</text>
+              </g>
+            </svg>
+            <div class="network-card-footer">
+              <span>Northern · Rift · Eastern · Western</span>
+              <span>EAT (UTC+3)</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="search-wrap" aria-label="Search bus trips">
@@ -60,28 +192,20 @@
               <select id="origin" aria-label="Leaving from">
                 <option value="Addis Ababa">Addis Ababa</option>
                 <option value="Adama">Adama</option>
-                <option value="Arba Minch">Arba Minch</option>
-                <option value="Axum">Axum</option>
-                <option value="Bahir Dar">Bahir Dar</option>
-                <option value="Debre Birhan">Debre Birhan</option>
-                <option value="Debre Markos">Debre Markos</option>
-                <option value="Dessie">Dessie</option>
-                <option value="Dire Dawa">Dire Dawa</option>
                 <option value="Gondar">Gondar</option>
-                <option value="Harar">Harar</option>
+                <option value="Bahir Dar">Bahir Dar</option>
                 <option value="Hawassa">Hawassa</option>
-                <option value="Jimma">Jimma</option>
-                <option value="Lalibela">Lalibela</option>
                 <option value="Mekelle">Mekelle</option>
-                <option value="Nekemte">Nekemte</option>
-                <option value="Shashamane">Shashamane</option>
-                <option value="Wolaita Sodo">Wolaita Sodo</option>
+                <option value="Dire Dawa">Dire Dawa</option>
+                <option value="Jimma">Jimma</option>
               </select>
             </span>
           </label>
-          <button class="swap-button" type="button" id="swap-locations" aria-label="Swap departure and destination">
+
+          <button class="swap-button" type="button" id="swap-locations" aria-label="Swap departure and destination" title="Swap departure and destination">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3"/></svg>
           </button>
+
           <label class="search-field location-field destination-field">
             <span class="field-icon destination-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20 5 9 16"/><path d="M20 5 14 20l-5-9-9-5 20-1Z"/></svg>
@@ -89,27 +213,18 @@
             <span class="field-copy">
               <span class="field-label">Going to</span>
               <select id="destination" aria-label="Going to">
+                <option value="Gondar">Gondar</option>
                 <option value="Addis Ababa">Addis Ababa</option>
                 <option value="Adama">Adama</option>
-                <option value="Arba Minch">Arba Minch</option>
-                <option value="Axum">Axum</option>
                 <option value="Bahir Dar">Bahir Dar</option>
-                <option value="Debre Birhan">Debre Birhan</option>
-                <option value="Debre Markos">Debre Markos</option>
-                <option value="Dessie">Dessie</option>
-                <option value="Dire Dawa">Dire Dawa</option>
-                <option value="Gondar">Gondar</option>
-                <option value="Harar">Harar</option>
                 <option value="Hawassa">Hawassa</option>
-                <option value="Jimma">Jimma</option>
-                <option value="Lalibela">Lalibela</option>
                 <option value="Mekelle">Mekelle</option>
-                <option value="Nekemte">Nekemte</option>
-                <option value="Shashamane">Shashamane</option>
-                <option value="Wolaita Sodo">Wolaita Sodo</option>
+                <option value="Dire Dawa">Dire Dawa</option>
+                <option value="Jimma">Jimma</option>
               </select>
             </span>
           </label>
+
           <label class="search-field date-field">
             <span class="field-icon calendar-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
@@ -119,6 +234,7 @@
               <input id="travel-date" type="date" required>
             </span>
           </label>
+
           <label class="search-field passenger-field">
             <span class="field-icon passenger-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5.5 5.5 0 0 1 3.5 5.2"/></svg>
@@ -135,56 +251,201 @@
               </select>
             </span>
           </label>
+
           <button class="search-button" type="submit">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
-            <span>Find a bus</span>
+            <span>Search Journeys</span>
           </button>
         </form>
-        <div class="search-note"><span class="shield-icon" aria-hidden="true">✓</span> Sample operators <span class="note-divider">·</span> Instant demo booking <span class="note-divider">·</span> <span>Sample ETB fares</span></div>
+
+        <div class="quick-routes" aria-label="Popular intercity corridors">
+          <span class="quick-label">Popular corridors:</span>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Gondar">Addis Ababa → Gondar</button>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Bahir Dar">Addis Ababa → Bahir Dar</button>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Hawassa">Addis Ababa → Hawassa</button>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Mekelle">Addis Ababa → Mekelle</button>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Dire Dawa">Addis Ababa → Dire Dawa</button>
+          <button type="button" class="quick-chip" data-route-from="Addis Ababa" data-route-to="Lalibela">Addis Ababa → Lalibela</button>
+        </div>
       </section>
 
       <section class="results-section" id="results" aria-live="polite">
         <div class="section-topline">
           <div>
-            <span class="section-kicker">Your next adventure</span>
-            <h2>Popular journeys</h2>
+            <span class="section-kicker">Available Schedules</span>
+            <h2 id="results-heading">Intercity Coach Departures</h2>
           </div>
-          <button class="text-button" type="button" id="clear-search">Explore all routes <span aria-hidden="true">↗</span></button>
+          <div class="topline-actions">
+            <button class="text-button" type="button" id="clear-search">Explore all routes <span aria-hidden="true">↗</span></button>
+          </div>
         </div>
+
+        <div class="filter-toolbar" aria-label="Filter and sort journeys">
+          <div class="filter-group">
+            <label class="filter-select-wrap">
+              <span>Operator</span>
+              <select id="filter-operator" aria-label="Filter by operator">
+                <option value="">All operators</option>
+                <option value="Selam Bus">Selam Bus</option>
+                <option value="Sky Bus">Sky Bus</option>
+                <option value="Golden Bus">Golden Bus</option>
+                <option value="Abay Bus">Abay Bus</option>
+                <option value="Habesha Coach">Habesha Coach</option>
+                <option value="Oda Bus">Oda Bus</option>
+              </select>
+            </label>
+
+            <label class="filter-select-wrap">
+              <span>Coach class</span>
+              <select id="filter-class" aria-label="Filter by coach class">
+                <option value="">All classes</option>
+                <option value="luxury">Luxury VIP</option>
+                <option value="executive">Executive</option>
+                <option value="standard">Standard</option>
+              </select>
+            </label>
+
+            <label class="filter-select-wrap">
+              <span>Departure</span>
+              <select id="filter-time" aria-label="Filter by departure window">
+                <option value="">Anytime</option>
+                <option value="early">Early (&lt; 06:00)</option>
+                <option value="morning">Morning (06:00 – 12:00)</option>
+                <option value="afternoon">Afternoon (12:00+)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-select-wrap">
+              <span>Sort by</span>
+              <select id="sort-trips" aria-label="Sort journeys">
+                <option value="departure_asc">Earliest departure</option>
+                <option value="fare_asc">Lowest fare (ETB)</option>
+                <option value="fare_desc">Highest fare (ETB)</option>
+                <option value="duration_asc">Fastest journey</option>
+                <option value="seats_desc">Most seats available</option>
+              </select>
+            </label>
+            <button class="reset-filters-btn" type="button" id="reset-filters" hidden>Reset filters</button>
+          </div>
+        </div>
+
         <div class="results-summary" id="results-summary"></div>
         <div class="trip-list" id="trip-list">
-          <div class="loading-state">Finding the right journeys for you…</div>
+          <div class="loading-state">Loading Ethiopian intercity schedules…</div>
         </div>
       </section>
 
-      <section class="trust-strip" id="why-wayfare">
-        <div class="trust-item">
-          <span class="trust-icon">✳</span>
-          <span><strong>Journeys, made simple</strong><small>Everything you need in one place</small></span>
+      <section class="departures-section reveal" id="departures">
+        <div class="section-topline">
+          <div>
+            <span class="section-kicker">Terminal Dispatch</span>
+            <h2>Live Terminal Departure Board</h2>
+          </div>
+          <div class="board-hubs" id="board-hubs" role="tablist" aria-label="Select departure hub">
+            <button type="button" class="hub-tab active" data-board-hub="Addis Ababa">Addis Ababa</button>
+            <button type="button" class="hub-tab" data-board-hub="Bahir Dar">Bahir Dar</button>
+            <button type="button" class="hub-tab" data-board-hub="Hawassa">Hawassa</button>
+            <button type="button" class="hub-tab" data-board-hub="Mekelle">Mekelle</button>
+            <button type="button" class="hub-tab" data-board-hub="Dire Dawa">Dire Dawa</button>
+            <button type="button" class="hub-tab" data-board-hub="Gondar">Gondar</button>
+          </div>
         </div>
-        <div class="trust-item">
-          <span class="trust-icon shield-trust">✓</span>
-          <span><strong>Travel with confidence</strong><small>Trusted operators, every trip</small></span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon coin-trust">ETB</span>
-          <span><strong>Clear, honest pricing</strong><small>No surprises at checkout</small></span>
+
+        <div class="board-card">
+          <div class="board-table-wrap">
+            <table class="departure-board">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Destination</th>
+                  <th>Operator &amp; Coach</th>
+                  <th>Terminal</th>
+                  <th>Availability</th>
+                  <th>Fare</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="departure-board-body">
+                <tr><td colspan="7" class="board-loading">Loading terminal dispatch…</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <section class="destination-section" id="destinations">
-        <div>
-          <span class="section-kicker">Made for the road</span>
-          <h2>See where today<br>can take you.</h2>
+      <section class="destination-section reveal" id="destinations">
+        <div class="section-topline">
+          <div>
+            <span class="section-kicker">National Coverage</span>
+            <h2>Explore 34 Ethiopian Destinations</h2>
+          </div>
+          <p class="section-subtitle">Select any regional hub below to view live schedules and seat availability.</p>
         </div>
-        <p>From the highlands to the lakeside, there’s a little more to discover just around the bend.</p>
+
+        <div class="corridor-tabs" id="corridor-tabs" role="tablist" aria-label="Regional corridors"></div>
+        <div class="hub-grid" id="hub-grid"></div>
+      </section>
+
+      <section class="operators-section reveal" id="operators">
+        <div class="section-topline">
+          <div>
+            <span class="section-kicker">Accredited Partners</span>
+            <h2>Licensed Intercity Operators</h2>
+          </div>
+          <p class="section-subtitle">Click an operator to filter all active trips on their fleet.</p>
+        </div>
+        <div class="operator-grid" id="operator-grid"></div>
+      </section>
+
+      <section class="trust-strip reveal" id="why-wayfare">
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8.5 8 9.8 4.5-1.3 8-4.8 8-9.8V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span><strong>Verified Fleet Standards</strong><small>GPS-tracked executive &amp; luxury coaches</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span><strong>5-Minute Seat Lock</strong><small>Concurrency-safe date-scoped seat holds</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+          </span>
+          <span><strong>Digital Boarding Pass</strong><small>Instant reference code &amp; printable e-ticket</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          <span><strong>Transparent ETB Fares</strong><small>No hidden fees · Instant demo cancellation</small></span>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">w</span><span>wayfare<span class="brand-period">.</span></span></a>
-      <span>Made for every road, in Ethiopia.</span>
-      <span class="footer-local-time">All times East Africa Time · ETB</span>
+      <div class="footer-inner">
+        <div class="footer-brand-block">
+          <a class="brand footer-brand" href="/">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 15.5V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8.5M4 11h16M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+            </span>
+            <span class="brand-copy">
+              <span class="brand-name">wayfare<span class="brand-period">.</span>et</span>
+              <span class="brand-sub">ETHIOPIA INTERCITY TRANSIT</span>
+            </span>
+          </a>
+          <p class="footer-note">Simulation &amp; MVP preview — bookings are stored locally and no real payment is processed.</p>
+        </div>
+        <div class="footer-meta">
+          <span>All departures in East Africa Time (EAT · UTC+3)</span>
+          <span>Fares displayed in Ethiopian Birr (ETB)</span>
+        </div>
+      </div>
     </footer>
 
     <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="dialog-title">
